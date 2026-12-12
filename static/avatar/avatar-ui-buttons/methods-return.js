@@ -426,10 +426,16 @@ Object.assign(AvatarButtonMixin.methods, {
             thoughtBubble.appendChild(thoughtBubbleBg);
             thoughtBubble.appendChild(thoughtBubbleItem);
 
+            const hitArea = document.createElement('div');
+            hitArea.className = 'neko-idle-return-hit-area';
+            hitArea.setAttribute('aria-hidden', 'true');
+
             returnBtn.appendChild(returnArt);
+            returnBtn.appendChild(hitArea);
             returnBtn.appendChild(thoughtBubble);
             returnButtonContainer.appendChild(returnBtn);
             document.body.appendChild(returnButtonContainer);
+            window.NekoCatArtInput?.attach(returnBtn, hitArea);
             this._returnButtonContainer = returnButtonContainer;
             _applyNekoIdleReturnPresentation(returnBtn, currentTier);
             // Keep the DOM drag owner available on every platform. The native
@@ -1037,6 +1043,7 @@ Object.assign(AvatarButtonMixin.methods, {
             };
 
             const isEdgePeekLockedForDrag = (button, containerNode = container) => {
+                if (window.NekoCatArtInput?.canRedragDuringEdgeEntry?.(containerNode)) return false;
                 const controller = typeof window !== 'undefined' ? window.NekoEdgePeekController : null;
                 if (controller && typeof controller.shouldBlockReturnBallDrag === 'function' && controller.shouldBlockReturnBallDrag(button, containerNode)) return true;
                 if (containerNode && containerNode.getAttribute('data-edge-peek-locked') === 'true') return true;
@@ -1199,9 +1206,10 @@ Object.assign(AvatarButtonMixin.methods, {
                         || name === 'is-cat1-desktop-window-edge-peek-walking'
                         || name === 'is-cat1-desktop-window-top-edge-active'
                         || name === 'is-cat1-desktop-window-top-edge-walking');
-                if (container.getAttribute('data-edge-peek-locked') === 'true'
+                const edgeLocked = container.getAttribute('data-edge-peek-locked') === 'true'
                     || (window.edgePeekLockEnabled === true
-                        && (edgeVisual || edgeContainerVisual || legacyEdgePeekVisual))) {
+                        && (edgeVisual || edgeContainerVisual || legacyEdgePeekVisual));
+                if (edgeLocked && !window.NekoCatArtInput?.canRedragDuringEdgeEntry?.(container)) {
                     e.preventDefault();
                     e.stopImmediatePropagation();
                     return;
@@ -1327,9 +1335,10 @@ Object.assign(AvatarButtonMixin.methods, {
                     || name === 'is-cat1-desktop-window-edge-peek-walking'
                     || name === 'is-cat1-desktop-window-top-edge-active'
                     || name === 'is-cat1-desktop-window-top-edge-walking');
-                if (container.getAttribute('data-edge-peek-locked') === 'true'
+                const edgeLocked = container.getAttribute('data-edge-peek-locked') === 'true'
                     || (window.edgePeekLockEnabled === true
-                        && (edgeVisual || edgeContainerVisual || legacyEdgePeekVisual))) {
+                        && (edgeVisual || edgeContainerVisual || legacyEdgePeekVisual));
+                if (edgeLocked && !window.NekoCatArtInput?.canRedragDuringEdgeEntry?.(container)) {
                     e.stopImmediatePropagation();
                     return;
                 }

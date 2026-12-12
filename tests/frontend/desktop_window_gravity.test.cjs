@@ -2662,7 +2662,7 @@ function installDragProducer(r, model, { fromCreation = false } = {}) {
     // The button is normally constructed while hidden and revealed later.
     const savedStyle = { ...r.container.style };
     const element = () => ({ style: style(), setAttribute() {}, addEventListener() {}, appendChild() {} });
-    const created = [r.container, r.button, r.art, element(), element(), element()];
+    const created = [r.container, r.button, r.art, element(), element(), element(), element()];
     r.container.appendChild = () => {};
     r.button.addEventListener = () => {};
     r.button.appendChild = () => {};
@@ -2900,6 +2900,23 @@ test('native touch still owns balls and non-Windows cats, and respects edge lock
   r.window.NekoEdgePeekController = { shouldBlockReturnBallDrag: () => true };
   r.window.nekoPetDrag.start = () => { throw new Error('edge lock must block drag'); };
   assert.equal(native.touchDown(360, 260).stopped, true);
+});
+
+test('a fresh edge attachment lets all avatar providers start a second cat drag despite edge lock', () => {
+  for (const model of ['live2d', 'vrm', 'mmd', 'pngtuber']) {
+    const r = runtime({ model });
+    r.window.__NEKO_DESKTOP_RUNTIME__ = { platform: 'win32' };
+    r.sample();
+    const drag = installDragProducer(r, model, { fromCreation: true });
+    r.container.setAttribute('data-edge-peek-locked', 'true');
+    r.window.NekoCatArtInput = { canRedragDuringEdgeEntry: target => target === r.container };
+    drag.down(360, 260);
+    r.advance(20); drag.move(380, 240); r.frame(16);
+    assert.equal(r.container.getAttribute('data-dragging'), 'true', model);
+    drag.up();
+    if (model !== 'vrm') { r.frame(100); r.frame(100); }
+    assert.equal(r.container.getAttribute('data-dragging'), 'false', model);
+  }
 });
 
 test('actual return transitions still interrupt a throw even while drag clicks are suppressed', () => {

@@ -27,6 +27,7 @@
     }
     function sync(state) {
         if (!state || !state.container) return;
+        global.NekoCatArtInput?.setEdgeAttached?.(state.button, state.phase === 'peeking');
         state.container.classList.toggle('is-cat1-edge-peek-active', state.phase !== 'idle');
         state.container.classList.toggle('is-cat1-edge-peek-locked', state.locked === true);
         state.container.toggleAttribute('data-edge-peek-locked', state.locked === true);
@@ -88,6 +89,7 @@
         });
     }
     function shouldBlockReturnBallDrag(button, container) {
+        if (global.NekoCatArtInput?.canRedragDuringEdgeEntry?.(container || button)) return false;
         if (isModelEdgePeekLocked()) return true;
         if (button && isLocked(button)) return true;
         if (container && isLocked(container)) return true;
@@ -115,6 +117,7 @@
     function getActiveEdge(button) { const s=find(button); return s && s.phase !== 'idle' ? s.edge : null; }
     function nearArt(state, event) {
         if (!state || state.phase !== 'peeking' || !state.locked || !state.container) return false;
+        if (global.NekoCatArtInput?.canRedragDuringEdgeEntry?.(state.button)) return false;
         const art = state.container.querySelector('.neko-idle-return-art');
         if (!art || !art.getBoundingClientRect) return false;
         const r = art.getBoundingClientRect(); const x = event.clientX; const y = event.clientY; const m = 24;
@@ -148,7 +151,7 @@
     function onPointerDown(event) {
         const target = event && event.target;
         const button = target && target.closest ? target.closest('.neko-idle-return-btn') : null;
-        if (button && isLocked(button)) {
+        if (button && isLocked(button) && !global.NekoCatArtInput?.canRedragDuringEdgeEntry?.(button)) {
             // Preserve the browser's synthesized click for a stationary touch.
             // Stopping propagation is sufficient to keep drag handlers idle.
             if (event.type !== 'touchstart' && event.pointerType !== 'touch') event.preventDefault();
