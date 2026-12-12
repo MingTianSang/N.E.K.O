@@ -420,6 +420,7 @@
             && matchMedia('(any-pointer: fine)').matches;
         const overlay = { frames, raster: null, dwellSupported };
         overlays.set(layer, overlay);
+        container.setAttribute('data-neko-cat-art-input', '');
         if (dwellSupported) {
             const guard = event => {
                 if ((event.type === 'click' && event.detail === 0) || allowsPointerInput(event.target)) {

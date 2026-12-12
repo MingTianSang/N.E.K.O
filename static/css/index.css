@@ -868,12 +868,12 @@ body.neko-game-active [id$="-lock-icon"] {
     display: none;
 }
 
-.neko-idle-return-button-container[data-neko-goodbye-idle-appearance="cat"],
-.neko-idle-return-button-container[data-neko-goodbye-idle-appearance="cat"] > .neko-idle-return-btn {
+.neko-idle-return-button-container[data-neko-cat-art-input][data-neko-goodbye-idle-appearance="cat"],
+.neko-idle-return-button-container[data-neko-cat-art-input][data-neko-goodbye-idle-appearance="cat"] > .neko-idle-return-btn {
     pointer-events: none !important;
 }
 
-.neko-idle-return-button-container[data-neko-goodbye-idle-appearance="cat"][data-neko-return-visible="true"]:not([data-neko-model-cat-transitioning], .is-cat1-compact-mirror-active) .neko-idle-return-hit-area {
+.neko-idle-return-button-container[data-neko-cat-art-input][data-neko-goodbye-idle-appearance="cat"][data-neko-return-visible="true"]:not([data-neko-model-cat-transitioning], .is-cat1-compact-mirror-active) .neko-idle-return-hit-area {
     display: block;
     position: absolute;
     inset: 0;
